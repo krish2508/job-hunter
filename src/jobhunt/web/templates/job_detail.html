@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}{{ job.title }} · JobHunt{% endblock %}
+{% block content %}
+<a href="/jobs" class="text-sm text-blue-600 hover:underline">&larr; back to jobs</a>
+
+<div class="bg-white rounded border p-5 mt-3">
+  <div class="flex items-start justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold">{{ job.title }}</h1>
+      <p class="text-gray-600">{{ job.company }} · {{ job.location or "—" }}
+        {% if job.remote_type %}· {{ job.remote_type }}{% endif %}</p>
+    </div>
+    {% if score %}
+    <span class="px-3 py-1 rounded text-sm font-semibold {{ score.bucket|bucket_badge }}">
+      {{ score.overall_score }} · {{ score.bucket }}
+    </span>
+    {% endif %}
+  </div>
+
+  <div class="mt-4 flex flex-wrap gap-2">
+    <a href="{{ job.url }}" target="_blank" rel="noopener"
+       class="px-3 py-1.5 rounded bg-gray-800 text-white text-sm">
+      {{ "Open Easy Apply on LinkedIn" if job.easy_apply else "Open on LinkedIn" }}
+    </a>
+    {% if not application %}
+    <form method="post" action="/jobs/{{ job.id }}/mark-applied">
+      <input type="hidden" name="method" value="{{ 'easy_apply' if job.easy_apply else 'manual' }}">
+      <button class="px-3 py-1.5 rounded border text-sm">Mark applied</button>
+    </form>
+    {% else %}
+    <span class="px-3 py-1.5 rounded bg-green-100 text-green-800 text-sm">
+      Applied ({{ application.apply_method }}) · {{ application.status }}
+    </span>
+    {% endif %}
+  </div>
+  {% if job.easy_apply %}
+  <p class="text-xs text-gray-400 mt-2">Assisted Easy-Apply automation lands in Phase 4; for now apply in the opened tab, then Mark applied.</p>
+  {% endif %}
+</div>
+
+{% if score %}
+<div class="bg-white rounded border p-5 mt-4">
+  <h2 class="font-semibold mb-2">Why this score</h2>
+  <p class="text-gray-700 whitespace-pre-line">{{ score.rationale }}</p>
+  {% if score.sub_scores %}
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
+    {% for k, v in score.sub_scores.items() %}
+    <div class="rounded border p-3 text-center">
+      <div class="text-2xl font-bold">{{ v }}</div>
+      <div class="text-xs text-gray-500 uppercase">{{ k }}</div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% if score.dealbreakers %}
+  <div class="mt-3 text-sm text-red-700">Dealbreakers: {{ score.dealbreakers|join(", ") }}</div>
+  {% endif %}
+  <p class="text-xs text-gray-400 mt-3">model: {{ score.model_used }} · prompt: {{ score.prompt_version }}</p>
+</div>
+{% endif %}
+
+<div class="bg-white rounded border p-5 mt-4">
+  <h2 class="font-semibold mb-2">Description</h2>
+  <div class="text-gray-700 text-sm whitespace-pre-line max-h-96 overflow-auto">
+    {{ job.description_text or job.description_raw or "No description captured." }}
+  </div>
+</div>
+{% endblock %}

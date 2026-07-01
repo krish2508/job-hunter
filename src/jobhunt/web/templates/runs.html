@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Runs &amp; Logs · JobHunt{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-4">Scrape Runs</h1>
+<div class="bg-white rounded border overflow-hidden mb-8">
+  <table class="w-full text-sm">
+    <thead class="bg-gray-100 text-gray-600 text-left">
+      <tr><th class="px-3 py-2">Started</th><th class="px-3 py-2">Status</th>
+      <th class="px-3 py-2">Found</th><th class="px-3 py-2">New</th><th class="px-3 py-2">Error</th></tr>
+    </thead>
+    <tbody>
+      {% for r in runs %}
+      <tr class="border-t">
+        <td class="px-3 py-2 text-gray-600">{{ r.started_at.strftime("%Y-%m-%d %H:%M") if r.started_at }}</td>
+        <td class="px-3 py-2">{{ r.status }}</td>
+        <td class="px-3 py-2">{{ r.jobs_found }}</td>
+        <td class="px-3 py-2">{{ r.jobs_new }}</td>
+        <td class="px-3 py-2 text-red-600 text-xs">{{ r.error or "" }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="px-3 py-6 text-center text-gray-400">No scrape runs yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2 class="text-xl font-bold mb-3">Activity Log</h2>
+<div class="bg-white rounded border overflow-hidden">
+  <table class="w-full text-sm">
+    <thead class="bg-gray-100 text-gray-600 text-left">
+      <tr><th class="px-3 py-2">When</th><th class="px-3 py-2">Actor</th>
+      <th class="px-3 py-2">Action</th><th class="px-3 py-2">Detail</th></tr>
+    </thead>
+    <tbody>
+      {% for a in audit %}
+      <tr class="border-t">
+        <td class="px-3 py-2 text-gray-600">{{ a.created_at.strftime("%Y-%m-%d %H:%M") if a.created_at }}</td>
+        <td class="px-3 py-2">{{ a.actor }}</td>
+        <td class="px-3 py-2">{{ a.action }}</td>
+        <td class="px-3 py-2 text-gray-500 text-xs">{{ a.detail }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" class="px-3 py-6 text-center text-gray-400">No activity yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

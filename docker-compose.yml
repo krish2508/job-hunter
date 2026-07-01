@@ -1,0 +1,24 @@
+# Local PostgreSQL for JobHunt. The app itself runs on the host (Playwright needs your
+# real browser/session), so only the database is containerized in V1.
+services:
+  db:
+    image: postgres:16
+    container_name: jobhunt-db
+    environment:
+      POSTGRES_USER: jobhunt
+      POSTGRES_PASSWORD: jobhunt
+      POSTGRES_DB: jobhunt
+    # Host port 5433 (not 5432) to avoid clashing with a locally-installed PostgreSQL.
+    # Container still listens on 5432 internally; DATABASE_URL must use 5433.
+    ports:
+      - "5433:5432"
+    volumes:
+      - jobhunt_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jobhunt -d jobhunt"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  jobhunt_pgdata:

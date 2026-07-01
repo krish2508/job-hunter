@@ -216,3 +216,15 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ── JobHunt project-specific ─────────────────────────────────────────────────
+# Real config (example is committed)
+config/config.yaml
+# LinkedIn browser session / profile (treated as a credential)
+.session/
+# Resume files and any local data
+data/
+resumes/
+# Playwright debug artifacts on failure
+artifacts/
+screenshots/

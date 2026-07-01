@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Jobs · JobHunt{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-4">Jobs</h1>
+
+<form class="flex flex-wrap gap-3 mb-4 items-end"
+      hx-get="/jobs" hx-target="#jobs-table" hx-trigger="change, submit, keyup[target.name=='q'] delay:300ms"
+      hx-push-url="true">
+  <div>
+    <label class="block text-xs text-gray-500">Search</label>
+    <input name="q" value="{{ filters.q }}" placeholder="title or company"
+           class="border rounded px-2 py-1 text-sm">
+  </div>
+  <div>
+    <label class="block text-xs text-gray-500">Bucket</label>
+    <select name="bucket" class="border rounded px-2 py-1 text-sm">
+      <option value="">all</option>
+      {% for b in ["excellent","good","review","skip"] %}
+      <option value="{{ b }}" {{ 'selected' if filters.bucket==b }}>{{ b }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label class="block text-xs text-gray-500">Interest</label>
+    <select name="interest" class="border rounded px-2 py-1 text-sm">
+      <option value="">all</option>
+      {% for i in ["undecided","shortlisted","skipped"] %}
+      <option value="{{ i }}" {{ 'selected' if filters.interest==i }}>{{ i }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label class="block text-xs text-gray-500">Easy Apply</label>
+    <select name="easy" class="border rounded px-2 py-1 text-sm">
+      <option value="">all</option>
+      <option value="yes" {{ 'selected' if filters.easy=='yes' }}>yes</option>
+      <option value="no" {{ 'selected' if filters.easy=='no' }}>no</option>
+    </select>
+  </div>
+  <div>
+    <label class="block text-xs text-gray-500">Sort</label>
+    <select name="sort" class="border rounded px-2 py-1 text-sm">
+      {% for s in ["score","recent","company"] %}
+      <option value="{{ s }}" {{ 'selected' if filters.sort==s }}>{{ s }}</option>
+      {% endfor %}
+    </select>
+  </div>
+</form>
+
+<div id="jobs-table">
+  {% include "_jobs_table.html" %}
+</div>
+{% endblock %}
